@@ -1,0 +1,413 @@
+/**
+ * MEDICAL JOURNAL: CORE DESIGN SYSTEM (VANILLA CSS ENGINE)
+ * High-performance, scalable, and "Zero-Inline" architecture.
+ * Indentation: 2 spaces | Format: Expanded Line Format
+ */
+
+:root {
+  /* 1. Color Tokens */
+  --brand-primary: #4f46e5;
+  --brand-primary-hover: #4338ca;
+  --brand-secondary: #64748b;
+  --surface-base: #f8fafc;
+  --surface-card: #ffffff;
+  --surface-accent: #f1f5f9;
+  --status-success: #10b981;
+  --status-warning: #f59e0b;
+  --status-error: #ef4444;
+  --status-audit: #3b82f6;
+
+  /* 2. Fluid Spacing Scale (clamp-based) */
+  --fluid-1: clamp(0.2rem, 0.5vw, 0.3rem);
+  --fluid-2: clamp(0.4rem, 1vw, 0.6rem);
+  --fluid-3: clamp(0.6rem, 1.5vw, 0.75rem);
+  --fluid-4: clamp(0.75rem, 2vw, 1.25rem);
+  --fluid-6: clamp(1rem, 3vw, 1.5rem);
+  --fluid-8: clamp(1.5rem, 4vw, 2.5rem);
+  --fluid-10: clamp(2rem, 5vw, 3rem);
+  --fluid-12: clamp(2.5rem, 6vw, 4rem);
+
+  /* 3. Fluid Typography Scale */
+  --font-hero: clamp(1.875rem, 6vw, 2.75rem);
+  --font-primary: clamp(1.25rem, 4vw, 1.875rem);
+  --font-section: clamp(1.125rem, 3vw, 1.5rem);
+  --font-body: clamp(0.9rem, 1.5vw, 1.125rem);
+  --font-metadata: clamp(0.7rem, 1vw, 0.825rem);
+
+  /* 4. Shape & Depth */
+  --radius-base: clamp(0.5rem, 1.5vw, 1rem);
+  --radius-large: clamp(1rem, 2.5vw, 2rem);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+/* --- CORE RESET --- */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+body {
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  background-color: var(--surface-base);
+  color: #1e293b;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+img, picture, video, canvas, svg {
+  display: block;
+  max-width: 100%;
+}
+
+input, button, textarea, select {
+  font: inherit;
+}
+
+p, h1, h2, h3, h4, h5, h6 {
+  overflow-wrap: break-word;
+}
+
+/* --- THE APP SHELL --- */
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-grid {
+  display: grid;
+  grid-template-cols: repeat(12, 1fr);
+  gap: var(--fluid-8);
+  width: 100%;
+  max-width: 80rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--fluid-4);
+  padding-right: var(--fluid-4);
+}
+
+.primary-navigation {
+  background-color: var(--surface-card);
+  border-bottom: 1px solid #e2e8f0;
+  padding-top: var(--fluid-4);
+  padding-bottom: var(--fluid-4);
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.nav-inner {
+  display: grid;
+  grid-template-cols: repeat(12, 1fr);
+  align-items: center;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 0 var(--fluid-4);
+}
+
+.nav-brand-group {
+  grid-column: span 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-logo-box {
+  display: flex;
+  align-items: center;
+}
+
+.main-viewport {
+  padding-top: var(--fluid-8);
+  padding-bottom: var(--fluid-8);
+  flex: 1;
+}
+
+/* --- TYPOGRAPHY --- */
+.heading-hero {
+  font-size: var(--font-hero);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #0f172a;
+  line-height: 1.1;
+}
+
+.heading-primary {
+  font-size: var(--font-primary);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  margin-left: var(--fluid-4);
+}
+
+.heading-section {
+  font-size: var(--font-section);
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: var(--fluid-4);
+}
+
+.text-body {
+  font-size: var(--font-body);
+  font-weight: 400;
+  color: #475569;
+  line-height: 1.6;
+}
+
+.text-body-highlight {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* --- UI COMPONENTS --- */
+.btn-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--fluid-3) var(--fluid-8);
+  border-radius: var(--radius-large);
+  font-weight: 700;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  text-decoration: none;
+  border: none;
+}
+
+.btn-primary {
+  background-color: var(--brand-primary);
+  color: #ffffff;
+  box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.2);
+}
+
+.btn-primary:hover {
+  background-color: var(--brand-primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 20px 25px -5px rgba(79, 70, 229, 0.3);
+}
+
+.btn-secondary {
+  background-color: #ffffff;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+}
+
+.btn-secondary:hover {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.card-surface {
+  background-color: var(--surface-card);
+  border: 1px solid #f1f5f9;
+  border-radius: var(--radius-large);
+  padding: var(--fluid-8);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.5s ease;
+}
+
+.card-surface:hover {
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08);
+  border-color: rgba(79, 70, 229, 0.2);
+  transform: translateY(-4px);
+}
+
+.card-glass {
+  background-color: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-large);
+  padding: var(--fluid-8);
+  box-shadow: 0 20px 25px -5px rgba(79, 70, 229, 0.05);
+}
+
+.card-flush {
+  background-color: var(--surface-card);
+  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-large);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+/* --- GRID & LAYOUT UTILITIES --- */
+.analysis-column {
+  grid-column: span 12;
+}
+
+@media (min-width: 1024px) {
+  .analysis-column {
+    grid-column: span 9;
+  }
+}
+
+.sidebar-column {
+  grid-column: span 12;
+}
+
+@media (min-width: 1024px) {
+  .sidebar-column {
+    grid-column: span 3;
+  }
+}
+
+.section-grid {
+  display: grid;
+  grid-template-cols: 1fr;
+  gap: var(--fluid-6);
+}
+
+.tech-grid {
+  display: grid;
+  grid-template-cols: 1fr;
+  gap: var(--fluid-6);
+}
+
+@media (min-width: 768px) {
+  .tech-grid {
+    grid-template-cols: repeat(3, 1fr);
+  }
+}
+
+/* --- SPECIALIZED MODULES --- */
+.badge-base {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  display: inline-block;
+}
+
+.badge-primary {
+  background-color: #dbeafe;
+  color: #2563eb;
+}
+
+.badge-secondary {
+  background-color: #dcfce7;
+  color: #16a34a;
+}
+
+.badge-accent {
+  background-color: #f3e8ff;
+  color: #9333ea;
+}
+
+.analysis-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fluid-4);
+}
+
+.analysis-list-item {
+  display: flex;
+  gap: var(--fluid-4);
+  align-items: start;
+}
+
+.tech-module-card {
+  background-color: rgba(255, 255, 255, 0.5);
+  padding: var(--fluid-6);
+  border-radius: var(--radius-base);
+}
+
+/* --- TABLE ARCHITECTURE --- */
+.analysis-table-container {
+  overflow-x: auto;
+}
+
+.analysis-table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+}
+
+.analysis-table-head {
+  background-color: #f8fafc;
+  color: #64748b;
+  text-transform: uppercase;
+  font-size: 0.625rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+.analysis-table-cell {
+  padding: var(--fluid-4);
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.875rem;
+}
+
+.analysis-table-cell-bold {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* --- FOOTER & MISC --- */
+.footer-shell {
+  background-color: #0f172a;
+  color: #ffffff;
+  padding: var(--fluid-10) 0;
+  margin-top: var(--fluid-12);
+}
+
+.footer-inner {
+  display: grid;
+  grid-template-cols: repeat(12, 1fr);
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 0 var(--fluid-4);
+  gap: var(--fluid-8);
+}
+
+.footer-brand {
+  grid-column: span 12;
+}
+
+@media (min-width: 768px) {
+  .footer-brand {
+    grid-column: span 6;
+  }
+}
+
+.footer-copy-group {
+  grid-column: span 12;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+}
+
+@media (min-width: 768px) {
+  .footer-copy-group {
+    grid-column: span 6;
+    align-items: end;
+  }
+}
+
+.icon-medium {
+  height: 1.5rem;
+  width: 1.5rem;
+  color: currentColor;
+}
+
+.brand-icon-box {
+  background-color: var(--brand-primary);
+  color: #ffffff;
+  padding: var(--fluid-2);
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+}

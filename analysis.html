@@ -1,0 +1,665 @@
+Analyzing the **Cureus** platform (now a part of Springer Nature) reveals a sophisticated, community-driven publishing
+ecosystem. Building a similar site requires more than just a blog or a basic CMS; it necessitates a highly automated
+workflow for scientific validation.
+
+### 1. Core Feature Analysis
+Cureus differentiates itself through speed, community engagement, and a "freemium" editing model.
+
+* **Continuous Article Publication (CAP) Model:** Articles are published individually as soon as they pass review,
+rather than waiting for "issues."
+* **Scholarly Impact Quotient™ (SIQ™):** A proprietary post-publication rating system where the community rates articles
+on clarity, methods, and novelty.
+* **Automated Submission & Review Workflow:** A "DIY" submission portal that performs initial automated checks for
+formatting and plagiarism.
+* **Tiered Editorial Services:** Free publication for high-quality, error-free manuscripts, while charging a
+sliding-scale "editing fee" for those requiring manual intervention.
+* **Academic Channels & Competitions:** Specialized sub-sections (Channels) for institutions to showcase their specific
+research and host "competitions" with prize incentives.
+* **Integrated Indexing Hooks:** Automatic XML generation and distribution to databases like PubMed Central, Google
+Scholar, and Crossref.
+
+---
+
+### 2. Technical Architecture Report
+To build a similar platform, your development should be divided into three primary modules:
+
+#### A. The Submission & Processing Engine
+This is the heart of the site. It must handle complex data structures (citations, figures, author affiliations).
+* **Rich Text / JATS XML Editor:** You need a specialized editor (like ) that allows authors to paste text while
+automatically identifying references and figures.
+* **Automated Pre-Check:** Scripts to check for minimum word counts, reference formatting, and integration with
+plagiarism detection APIs (like iThenticate).
+
+#### B. The Peer Review Management System
+Unlike traditional journals, Cureus uses a "tech-enabled" workflow.
+* **Specialty-Matching Algorithm:** A system to suggest or assign reviewers based on the article's keywords and the
+reviewer's profile.
+* **Reviewer Dashboard:** A non-PDF, browser-based review interface where experts can highlight text and leave
+structured feedback.
+* **Gamification/Recognition:** A "People Page" or "Honors" system that tracks reviewer contributions and provides
+certificates.
+
+#### C. The Community & Metrics Layer
+* **Dynamic Scoring (SIQ):** A real-time calculation engine that weights community votes based on the voter's
+credentials.
+* **Engagement Metrics:** Tracking views, downloads, and "claps" (similar to Medium) to show real-time impact.
+
+---
+
+### 3. Recommended Tech Stack
+| Layer | Technology Recommendation |
+| :--- | :--- |
+| **Frontend** | React or Next.js (for SEO and fast page loads) |
+| **Backend** | Node.js or Python (Django is excellent for handling complex data relationships) |
+| **Database** | PostgreSQL (Relational data is critical for linking authors, articles, and citations) |
+| **Storage** | AWS S3 or Google Cloud Storage (for high-resolution medical images/PDFs) |
+| **Search/Filter** | Elasticsearch (to handle thousands of academic papers instantly) |
+
+---
+
+### 4. Development Strategy (Phase-by-Phase)
+1. **MVP (Minimum Viable Product):** Focus on the "DIY" submission portal and a basic peer-review loop. Use a standard
+CSS framework like Tailwind for the UI.
+2. **Phase 2 - Automation:** Build the JATS XML conversion engine. This ensures your articles can be indexed by major
+scientific databases.
+3. **Phase 3 - Community:** Implement the SIQ™ rating system and the "Academic Channels."
+
+
+
+If you use the refactoring prompt I shared earlier, you can ensure that the frontend of this complex platform remains
+clean and maintainable as you scale from a few articles to thousands.
+
+[Cureus Journal of Medical Science Peer Review: What to Expect](https://www.youtube.com/watch?v=Ols8UQvvmOA)
+
+This video explains the technology-driven peer review process that allows for the high speed and transparency
+characteristic of the Cureus platform.
+
+
+http://googleusercontent.com/youtube_content/0
+
+Building a platform with the complexity of **Cureus** requires a clear distinction between administrative oversight and
+user freedom. On a **BigRock cPanel** environment, you must implement these operations efficiently to avoid hitting
+server resource limits.
+
+### 1. User-Level Operations (Author & Reviewer)
+The user panel is where the "DIY" magic happens. It should be built as a **Single Page Application (SPA)** using
+TypeScript to handle the multi-step submission logic without constant page reloads.
+
+* **Submission Wizard:** A 5-7 step process (Title → Authors → Abstract → Figures → References → Disclosures).
+* **Reference Parser:** A TypeScript utility that detects DOI links or PubMed IDs in the reference list and fetches
+metadata automatically.
+* **Peer-Review Interface:** A dedicated "Reviewer Center" where users can see assigned manuscripts, download blinded
+PDFs, and submit structured feedback (Score 1-5, Comments for Author, Comments for Editor).
+* **The SIQ™ Voting System:** A simple AJAX-based voting tool on published articles that allows verified community
+members to rate the research quality.
+
+---
+
+### 2. Admin-Level Operations (Editorial & System)
+The Admin panel is a command center for quality control. It needs to be high-security and data-rich.
+
+* **Editorial Queue Management:** A "Master Table" showing every paper's status (New, Under Review, Needs Revision,
+Copyediting, Published).
+* **Reviewer Matching:** A tool that suggests reviewers by matching the manuscript's keywords against the user
+database's "Specialties" column.
+* **Plagiarism & Image Check:** Integration buttons to send the manuscript text to external APIs (like iThenticate) and
+a manual "Gallery View" to inspect medical images for tampering.
+* **Automated XML/PDF Export:** A "Publish" button that triggers a PHP script (using `TCPDF` or `Dompdf`) to generate
+the final formatted paper and a JATS XML file for indexing.
+
+---
+
+### 3. High-Performance Search (Best Practices)
+On a shared cPanel server, you don't have the luxury of **Elasticsearch**. To provide "Cureus-level" search accuracy,
+you must optimize your **MySQL** implementation.
+
+#### **A. Implement MySQL FULLTEXT Searching**
+Standard `LIKE %query%` is too slow. Use `FULLTEXT` indexes on your `title`, `abstract`, and `content` columns.
+```sql
+ALTER TABLE articles ADD FULLTEXT(title, abstract, content);
+```
+Query using **Natural Language Mode** for relevance ranking:
+```sql
+SELECT *, MATCH(title, abstract, content) AGAINST ('+diabetes +insulin' IN BOOLEAN MODE) as score
+FROM articles
+WHERE MATCH(title, abstract, content) AGAINST ('+diabetes +insulin' IN BOOLEAN MODE)
+ORDER BY score DESC;
+```
+
+#### **B. Use "Weighted" Results**
+Not all matches are equal. A keyword in the **Title** should rank higher than a keyword in the **Content**.
+* **Weight 1:** Match in Title (multiply score by 3)
+* **Weight 2:** Match in Keywords (multiply score by 2)
+* **Weight 3:** Match in Abstract (multiply score by 1.5)
+
+#### **C. Advanced Filtering (The "Sidebar")**
+To help users get accurate results, provide a sidebar with:
+* **Date Ranges:** (Last 6 months, Last year, Custom).
+* **Article Type:** (Original Research, Case Report, Review).
+* **Specialty:** (Cardiology, Oncology, etc.).
+
+#### **D. Handling Typos (Metaphone/Soundex)**
+For a medical site, spelling is hard. Use the PHP `metaphone()` function to create a "sound-like" index. If a user
+searches "Pneumonia" but spells it "Numonia," your system can still find the correct articles by matching the phonetic
+string.
+
+
+
+### Summary Table for Search Optimization
+| Feature | Implementation Technique | Benefit |
+| :--- | :--- | :--- |
+| **Speed** | MySQL `FULLTEXT` + Indexing | Sub-second response times on shared hosting. |
+| **Accuracy** | Boolean Operators (`+`, `-`, `*`) | Allows users to exclude or strictly include terms. |
+| **Discovery** | "Related Articles" via MLT | Uses MySQL `MATCH` to find papers with similar content. |
+| **UX** | AJAX Autocomplete | Suggests article titles as the user types (handled by TS). |
+
+[How to set up a professional search engine in PHP](https://www.youtube.com/watch?v=PBLuP2JZcEg)
+
+This tutorial provides a practical, step-by-step guide to implementing the exact MySQL search logic described above,
+ensuring your site can handle large volumes of academic data efficiently.
+
+
+http://googleusercontent.com/youtube_content/1
+
+To build a high-caliber medical publishing platform like **Cureus** using your specific stack (**PHP, MySQL, Tailwind,
+TypeScript**) on **BigRock cPanel**, you need a development plan that balances academic rigor with the technical
+constraints of shared hosting.
+
+Here are the consolidated development details, divided into architectural pillars.
+
+---
+
+## 1. The Core Database Schema (MySQL)
+Your database must be "relational-heavy" to track the lifecycle of a scientific paper.
+
+| Table | Key Columns | Purpose |
+| :--- | :--- | :--- |
+| **Users** | `id`, `email`, `password`, `role_id`, `specialty_id`, `is_verified` | Stores MDs, PhDs, and Students. |
+| **Articles** | `id`, `author_id`, `title`, `abstract`, `content`, `status_id`, `doi` | The central repository for
+manuscripts. |
+| **Article_Authors** | `article_id`, `user_name`, `email`, `order`, `affiliation` | Tracks co-authors and their
+institutions. |
+| **Reviews** | `id`, `article_id`, `reviewer_id`, `rating`, `comments`, `decision` | Stores the peer-review history. |
+| **SIQ_Votes** | `id`, `article_id`, `user_id`, `score`, `weight` | The community impact scoring engine. |
+
+---
+
+## 2. User-Level Operations (The "Author/Reviewer Hub")
+This panel focuses on the **Author Experience (AX)**. Because medical submissions are complex, use **TypeScript** to
+manage the state of the multi-step forms.
+
+### **Key Features:**
+* **Submission Workflow:** A "Step-by-Step" wizard that saves drafts to MySQL via AJAX after every section to prevent
+data loss.
+* **Automated Reference Fetching:** A TypeScript utility that uses the **Crossref API** to fetch full citation data when
+an author enters a DOI.
+* **The "Reviewer Center":** A dashboard where experts can view blinded manuscripts (no author names) and submit
+structured feedback through a custom form.
+* **Profile Verification:** A "Digital CV" area where users upload credentials for Admin approval.
+
+---
+
+## 3. Admin-Level Operations (The "Editorial Cockpit")
+The Admin panel is for the "Gatekeepers." It needs to handle high-level data visualization.
+
+### **Key Features:**
+* **The Master Queue:** A sortable table showing every paper in the system. Admins can "Assign Reviewers," "Reject," or
+"Send for Revision."
+* **Reviewer Management:** A tool to search for reviewers based on their **Specialty** and **Reviewer Score** (how fast
+and accurate they have been in the past).
+* **One-Click Publishing:** A PHP script that:
+1. Assigns a **DOI** (Digital Object Identifier).
+2. Converts the MySQL content into a **JATS XML** file for indexing.
+3. Generates a polished **PDF** using the `Dompdf` or `TCPDF` library.
+* **User Moderation:** Approving/Rejecting user "Verified" statuses to ensure only real medical professionals are voting
+on SIQ.
+
+---
+
+## 4. Search Functionality (High-Performance Strategy)
+Since BigRock shared hosting doesn't support Elasticsearch, you must optimize your PHP/MySQL search logic for accuracy.
+
+### **The "Cureus-Style" Search Logic:**
+1. **Full-Text Indexing:** Apply `FULLTEXT` indexes to the Title, Abstract, and Content columns.
+2. **Relevance Scoring:** Use `MATCH...AGAINST` to rank results.
+* *Match in Title:* Multiply score by **3x**.
+* *Match in Abstract:* Multiply score by **1.5x**.
+3. **Faceted Filtering:** Build a Tailwind sidebar that allows users to filter results by **Date Range**, **Specialty**,
+and **Article Type** (Case Report vs. Original Research).
+4. **Debounced Search:** Use TypeScript to trigger the search only after the user stops typing for 300ms, reducing the
+load on your BigRock CPU.
+
+---
+
+## 5. Deployment & Environment Strategy
+Building for cPanel requires a specific workflow to keep the site fast and secure.
+
+### **Security Protocols:**
+* **SQL Injection:** Use **PDO (PHP Data Objects)** with prepared statements for *all* database interactions.
+* **XSS Protection:** Use `htmlspecialchars()` when rendering user content, or a library like `HTML Purifier` for the
+medical abstracts.
+* **File Privacy:** Uploaded manuscripts should be stored in a folder **above** `public_html` so they cannot be accessed
+via a direct URL.
+
+### **Asset Management:**
+* **Tailwind:** Compile your CSS locally and upload only the minified `dist/style.css` to BigRock.
+* **TypeScript:** Transpile your TS files into a single `bundle.js` using Vite or Webpack before uploading. This ensures
+maximum browser compatibility.
+
+---
+
+## Final Project Summary
+| Component | Technology | Priority |
+| :--- | :--- | :--- |
+| **Frontend UI** | Tailwind CSS (Class-based) | High |
+| **Logic/Validation** | TypeScript | High |
+| **Backend API** | PHP (OOP/MVC) | High |
+| **Data Storage** | MySQL (Full-Text Search) | High |
+| **Hosting** | BigRock cPanel (Optimized) | Medium |
+
+**Key Question for you:** Should I provide a specific **MySQL query example** for the weighted search, or would you
+prefer a **PHP file structure** for the submission wizard?
+
+
+
+To build a professional-grade clone of a medical journal system like **Editorial Manager**, you must move beyond a
+simple "file upload" site. This project requires a robust **State Machine**—a backend logic system where a submission
+moves through specific "gates" (e.g., from *Submitted* to *Under Review* to *Accepted*).
+
+Below is the consolidated roadmap using **HTML/Tailwind CSS** for the frontend, **PHP** for the server-side logic, and
+**MySQL** for the relational data.
+
+---
+
+### Phase 1: Database Architecture (MySQL)
+Before coding the UI, the relational "spine" of the journal must be set. Unlike a blog, a journal needs to track
+multiple versions of a single paper and link them to various roles.
+
+* **Users Table:** `id`, `name`, `email`, `password_hash`, `role` (Author, Reviewer, Editor, Admin),
+`specialty_keywords`.
+* **Manuscripts Table:** `id`, `author_id`, `editor_id`, `title`, `abstract`, `current_status` (Enum: `Draft`,
+`Submitted`, `Technical_Check`, `Under_Review`, `Decision_Pending`, `Accepted`, `Rejected`).
+* **Submissions/Versions Table:** `id`, `manuscript_id`, `version_number` (1, 2, 3), `file_path`, `cover_letter`,
+`timestamp`.
+* **Reviews Table:** `id`, `manuscript_id`, `reviewer_id`, `score_originality`, `score_methodology`,
+`comments_to_author`, `comments_to_editor`, `is_completed`.
+
+
+
+---
+
+### Phase 2: Frontend Layout & Auth (HTML / Tailwind)
+Medical systems need to be clean, "clinical," and high-density (lots of data in tables).
+
+* **Dashboard Logic:** Create a universal dashboard template where the sidebar links change based on the logged-in role.
+* *Author:* "Submit New Manuscript", "My Submissions".
+* *Editor:* "New Assignments", "In Review", "Final Decisions".
+* **Form Wizard:** Use Tailwind to create a multi-step submission form (Step 1: Title/Abstract -> Step 2: Authors ->
+Step 3: File Upload -> Step 4: Ethical Checkboxes).
+* **Status Badges:** Use Tailwind colors for manuscript states (e.g., `bg-yellow-100` for *Under Review*, `bg-green-100`
+for *Accepted*).
+
+---
+
+### Phase 3: The "State Machine" & File Handling (PHP)
+This is the core functional engine.
+
+* **Secure File Upload:** Use PHP’s `move_uploaded_file()`. Ensure files are renamed to a unique ID (e.g.,
+`MS_10293_V1.pdf`) and stored outside the public web root for security.
+* **Role-Based Access Control (RBAC):** Create a PHP middleware or include file that checks `session['role']` at the top
+of every page. If an Author tries to access `editor_decisions.php`, redirect them.
+* **The Transition Engine:** * When an Editor clicks "Send to Review," the PHP script updates the `manuscript_status` to
+`Under_Review` and inserts a new row into the `Reviews` table to trigger the reviewer's notification.
+* **Automated Emailer:** Use `PHPMailer` to send "Invitation to Review" emails with unique, time-sensitive tokens.
+
+---
+
+### Phase 4: Specialist Features (Medical Content)
+To make this a true "Editorial Manager" clone, you must include these specific fields and functions:
+
+1. **Metadata Extraction:** Use a PHP library (like `Smalot/PdfParser`) to try and pull the Title and Abstract
+automatically from the uploaded PDF to save the author time.
+2. **Double-Blind Toggle:** A setting in the Admin panel that hides author names in the Reviewer’s view of the database.
+3. **Conflict of Interest (COI) Gate:** A PHP check that prevents a reviewer from downloading a paper until they have
+clicked "I confirm no conflict of interest" (stored as a boolean in the `Reviews` table).
+4. **Revision Tracking:** Logic that allows an author to upload a "Response to Reviewers" document only if the status is
+set to `Major Revision` or `Minor Revision`.
+
+---
+
+### Phase 5: Admin & Production Tools
+* **Decision Letter Generator:** A PHP page that pulls the Reviewer comments from MySQL and populates them into a
+`textarea` for the Editor to edit before sending.
+* **Audit Trail:** A table that logs every action: `User X changed status of MS_Y from Submitted to Technical Check at
+[Timestamp]`. This is vital for medical accountability.
+* **Export for Indexing:** A script to generate a basic XML file containing the Title, Authors, and Abstract, which can
+be sent to indexing services (mimicking JATS XML).
+
+---
+
+### Summary Checklist for Development
+
+| Module | Tech | Key Feature |
+| :--- | :--- | :--- |
+| **Auth** | PHP Session | Role-based landing pages (Author vs. Editor). |
+| **Submission** | Tailwind / PHP | Multi-step wizard with file validation. |
+| **Review Engine** | MySQL / PHP | Linking Reviewers to Manuscripts with a due date. |
+| **Security** | PHP / SQL | Prepared statements to prevent SQL injection; PDF sanitization. |
+| **UI** | Tailwind CSS | Responsive tables with "Action" buttons (Approve/Reject). |
+
+**Next Step Recommendation:** Start by building the **MySQL Schema** first. Without a solid data relationship between
+Authors, Manuscripts, and Reviews, the PHP logic will become messy very quickly.
+
+
+
+
+Building a clone of **Editorial Manager (EM)**—the industry standard for medical and scientific manuscript
+submission—requires more than just a file upload system. It is a complex workflow engine that manages the lifecycle of
+intellectual property through high-stakes peer review.
+
+Below is a consolidated report analyzing the site's functionality and a roadmap for building a professional-grade clone.
+
+---
+
+### Part 1: Functional Analysis of Editorial Manager
+The core of EM is its **Role-Based Access Control (RBAC)**. The system behaves differently depending on who is logged
+in:
+
+#### 1. Author Interface (Submission & Tracking)
+* **Submission Steps:** Multi-step wizard to upload manuscripts, figures, and supplemental data.
+* **Metadata Extraction:** Automated pulling of titles, abstracts, and author lists from uploaded Word/PDF files.
+* **Declarations:** Automated forms for Conflicts of Interest (COI), funding disclosures, and ethical approvals.
+* **Status Tracking:** Real-time visibility into whether a paper is "With Editor," "Under Review," or "Decision
+Started."
+
+#### 2. Editor Interface (Management & Decision Making)
+* **Technical Check:** Tools to verify if a submission meets journal formatting and ethical standards before peer
+review.
+* **Reviewer Matching:** Searchable databases of experts, often integrated with external services like Scopus or ORCID
+to find qualified reviewers based on keywords.
+* **Decision Engine:** Tools to register "Accept," "Reject," or "Revise" decisions, including templated email generators
+that pull in reviewer comments.
+
+#### 3. Reviewer Interface (Evaluation)
+* **Invitation Management:** Secure links to accept or decline review assignments.
+* **Review Forms:** Structured forms for scoring original research on criteria like methodology, novelty, and clinical
+relevance.
+* **Blind Review Toggle:** Systems to ensure reviewers cannot see author identities (Double-Blind) or vice versa.
+
+---
+
+### Part 2: Technical Architecture for a Clone
+To build a modern version of this system, you should move away from the dated "monolithic" look of EM and toward a
+**Modular Microservices** architecture.
+
+
+#### 1. The Tech Stack (Recommended)
+* **Frontend:** React or Next.js for a responsive, dashboard-heavy UI.
+* **Backend:** Node.js (NestJS) or Python (Django/FastAPI) to handle complex state transitions.
+* **Database:** PostgreSQL (Relational data is critical for linking Authors -> Manuscripts -> Reviews).
+* **Storage:** AWS S3 or Google Cloud Storage for large manuscript and image files.
+* **Document Processing:** Integration with APIs like **Aspose** or **Pandoc** to convert and extract metadata from
+`.docx` and `.tex` files.
+
+#### 2. Core Workflow Logic (The "State Machine")
+A manuscript is never just "uploaded"; it exists in a specific state. You must program a **State Machine** to handle
+transitions:
+* `SUBMITTED` → `TECHNICAL_CHECK_PENDING`
+* `TECHNICAL_CHECK_PASSED` → `EDITOR_ASSIGNED`
+* `UNDER_REVIEW` → `DECISION_PENDING`
+
+---
+
+### Part 3: Building the Clone — Consolidated Roadmap
+
+#### Phase 1: MVP (Submission & Storage)
+* **User Profiles:** Integrate **ORCID API** for authentication (essential in the medical field).
+* **File Uploads:** Secure multi-file upload with version control (handling Rev 1, Rev 2 of the same paper).
+* **PDF Generation:** Automatically merge uploaded files into a "Reviewer PDF" with watermarks.
+
+#### Phase 2: Peer Review Engine
+* **Invitation System:** Generate unique, expiring tokens for reviewers to access papers without a full account login.
+* **Reviewer Database:** A searchable internal directory of users tagged by medical specialty (e.g., "Oncology,"
+"Cardiology").
+* **Automated Reminders:** Cron jobs to email reviewers and authors when deadlines are approaching.
+
+#### Phase 3: Medical-Specific Compliance
+* **Plagiarism Detection:** Integrate with **iThenticate** or **Turnitin** APIs.
+* **Ethics Integration:** Mandatory checkboxes for IRB (Institutional Review Board) approval numbers.
+* **Conflict of Interest (COI) Module:** Digital signature collection for all co-authors, not just the submitter.
+
+#### Phase 4: Production & Export
+* **XML Export:** Exporting final accepted papers in **JATS XML** format (the standard for PubMed/MEDLINE indexing).
+* **DOI Assignment:** Integration with **Crossref** to mint Digital Object Identifiers for published works.
+
+### Critical Success Factor: Security
+In medical publishing, data is sensitive. Your clone must prioritize:
+1. **Data Encryption:** Both at rest and in transit.
+2. **Anonymization:** Logic that automatically strips author names from files for "Double-Blind" journals.
+3. **Audit Logs:** A permanent record of who accessed a manuscript and when, to prevent editorial fraud.
+
+
+In a system like **Editorial Manager (EM)**, permissions are organized into "Role Families." While you can create custom
+roles (e.g., "Statistical Editor"), they must inherit from one of the four base logic sets.
+
+Here is the consolidated list of roles and the specific approvals/permissions required for a clone.
+
+---
+
+### 1. The Role Families
+| Role Family | Primary Objective | Key Accountability |
+| :--- | :--- | :--- |
+| **Author** | Submit & Revise | Accuracy of data and ethical compliance. |
+| **Reviewer** | Evaluate | Objective critique of methodology and novelty. |
+| **Editor** | Manage & Decide | Selection of reviewers and final "Accept/Reject" verdict. |
+| **Publisher / Admin** | Configure & Produce | System health, XML exports, and DOI minting. |
+
+---
+
+### 2. Detailed Permissions & Approvals List
+
+#### **Editor Roles (The "Decision Makers")**
+Editors are usually split into a hierarchy (Editor-in-Chief, Managing Editor, Section Editor).
+* **Search & Assign:** Permission to search the user database and "Assign" a paper to a lower-level editor or "Invite" a
+reviewer.
+* **Decision Authority:**
+* *Recommendation only:* Can suggest a verdict but cannot trigger the automated email to the author.
+* *Final Decision:* Can officially "Accept," "Reject," or "Request Revision."
+* **Blind Control:** Access to toggle "Single-Blind" vs. "Double-Blind" settings for specific manuscripts.
+* **Bypass Technical Check:** Permission to move a paper forward even if it fails automated formatting checks.
+
+#### **Reviewer Roles (The "Evaluators")**
+Reviewers have restricted "Siloed" access.
+* **Access Restricted Files:** Permission to view only the "Reviewer PDF" (which usually has author names removed).
+* **Submit Review Form:** Access to the scoring grid and the "Comments to Editor" (private) vs. "Comments to Author"
+(public) fields.
+* **Conflict of Interest (COI) Approval:** Must digitally sign a COI statement before the system reveals the manuscript
+files.
+
+#### **System Administrator (The "Superuser")**
+This is likely the role you will need to build first for your clone.
+* **RoleManager:** Permission to create new role types and check/uncheck specific permission boxes.
+* **PolicyManager:** Defines the "Rules of the House" (e.g., *How many days does a reviewer get?*, *Is the journal Open
+Access?*).
+* **Proxy Power:** The high-level ability to "Login as" another user to troubleshoot a submission error (highly
+sensitive).
+* **Decision Rescinding:** The rare power to "undo" a final decision after it has been sent to the author.
+
+#### **Author Roles (The "Contributors")**
+* **Submission Initiation:** Permission to start a new "New Submission" or "Invited Submission."
+* **Co-Author Management:** Permission to add/remove other authors and trigger "Verify Identity" emails to them.
+* **Final Approval:** A specific step where the author must view the "Built PDF" and click "I approve this version"
+before it reaches the editorial office.
+
+---
+
+### 3. Critical "Approval" Touchpoints
+In your clone’s logic, these are the **hard gates** where the workflow stops until a specific user takes action:
+
+1. **Technical Approval:** A Managing Editor must click "Technical Check Passed" before any academic editor sees the
+paper.
+2. **Reviewer Consent:** A Reviewer must click "I Accept the Invitation" before the manuscript download link becomes
+active.
+3. **Ethical Approval:** The system must block the "Submit" button until the Author enters an **IRB/Ethics Committee**
+number.
+4. **Final Disposition:** Only the Editor-in-Chief typically has the approval to move a paper into the "Production"
+state for publishing.
+
+**Would you like me to draft a database schema (SQL) that handles these role-based permissions and the manuscript "State
+Machine"?**
+
+
+To build an effective clone of a system like Editorial Manager, the interface must be **context-aware**. Users shouldn't
+see every field at once; they should only see what is relevant to the current "State" of the manuscript.
+
+Here is the chronological flow of fields categorized by the user's journey.
+
+---
+
+### Phase 1: Submission & Intake (Author & Admin)
+Before a paper is even "Active," the system must collect specific data points to validate the entry.
+
+| Step | Field / Data Point | Visible To | Purpose |
+| :--- | :--- | :--- | :--- |
+| **1** | **Article Type Selection** | Author | Determines the workflow (e.g., Original Research vs. Letter). |
+| **2** | **Manuscript Title & Abstract** | Author / Admin | The core identity of the submission. |
+| **3** | **Author List & Affiliations** | Author / Admin | Captures who did the work and where. |
+| **4** | **Funding & COI Declarations** | Author / Admin | Legal and ethical compliance. |
+| **5** | **File Upload Metadata** | Admin | File type (Manuscript, Figure, Table) and size. |
+| **6** | **Checklist Completion** | Admin | A "Pass/Fail" log for the initial technical screening. |
+
+---
+
+### Phase 2: The Review Cycle (Editor & Reviewer)
+Once the Admin clears the paper, the focus shifts to evaluation.
+
+* **Editor Assignment Field:** A dropdown or search bar to link a Section Editor to the paper.
+* **Reviewer Invitation Fields:**
+* *Search Terms:* Keywords to find experts.
+* *Invitation Status:* (Sent, Accepted, Declined, No Response).
+* *Due Date:* The hard deadline for the review to be returned.
+* **Reviewer Scoring Fields:** * *Numerical Ratings:* (e.g., 1-5 for Originality, 1-5 for Methodology).
+* *Confidential Comments to Editor:* Hidden from the Author.
+* *Comments to Author:* Constructive feedback for the researcher.
+* **Conflict of Interest Confirmation:** A mandatory "I agree" checkbox for Reviewers before they see the full text.
+
+---
+
+### Phase 3: Decision & Revision (Editor & Author)
+This is where the "State Machine" transitions based on inputs.
+
+* **Editor Recommendation:** A field for the internal editor to suggest "Accept," "Reject," or "Revise."
+* **Decision Letter Template:** A rich-text editor pre-populated with reviewer comments and a signature line.
+* **Revision Notes:** When an author resubmits, a "Response to Reviewers" field becomes mandatory to explain what they
+changed.
+* **Version History:** A chronological log showing "Original Submission," "Revision 1," and "Revision 2."
+
+---
+
+### Phase 4: Production & Archiving (Admin Only)
+After the paper is accepted, it moves out of the editorial side and into the "factory" side.
+
+* **JATS XML Metadata:** Technical tags used for indexing in databases like PubMed.
+* **DOI Field:** The unique digital link assigned to the paper.
+* **Publication Date:** Both "Online First" and "Issue Date."
+* **License Type:** (e.g., Creative Commons CC-BY vs. Standard Copyright).
+
+---
+
+### Admin-Only "Global" Fields
+An Administrator or "Superuser" needs a high-level dashboard that tracks the **health of the journal**, not just one
+paper:
+* **Turnaround Time (TAT):** Average days from submission to first decision.
+* **Reviewer Database Stats:** Who is over-burdened? Who is declining too many invites?
+* **System Logs:** IP addresses and timestamps for every action (for fraud prevention).
+
+**Would you like me to generate a mockup of the "Author Submission" screen or the "Editor Dashboard" to visualize these
+fields?**
+
+To build a professional-grade clone of a medical journal system like **Editorial Manager**, you must move beyond a
+simple "file upload" site. This project requires a robust **State Machine**—a backend logic system where a submission
+moves through specific "gates" (e.g., from *Submitted* to *Under Review* to *Accepted*).
+
+Below is the consolidated roadmap using **HTML/Tailwind CSS** for the frontend, **PHP** for the server-side logic, and
+**MySQL** for the relational data.
+
+---
+
+### Phase 1: Database Architecture (MySQL)
+Before coding the UI, the relational "spine" of the journal must be set. Unlike a blog, a journal needs to track
+multiple versions of a single paper and link them to various roles.
+
+* **Users Table:** `id`, `name`, `email`, `password_hash`, `role` (Author, Reviewer, Editor, Admin),
+`specialty_keywords`.
+* **Manuscripts Table:** `id`, `author_id`, `editor_id`, `title`, `abstract`, `current_status` (Enum: `Draft`,
+`Submitted`, `Technical_Check`, `Under_Review`, `Decision_Pending`, `Accepted`, `Rejected`).
+* **Submissions/Versions Table:** `id`, `manuscript_id`, `version_number` (1, 2, 3), `file_path`, `cover_letter`,
+`timestamp`.
+* **Reviews Table:** `id`, `manuscript_id`, `reviewer_id`, `score_originality`, `score_methodology`,
+`comments_to_author`, `comments_to_editor`, `is_completed`.
+
+
+
+---
+
+### Phase 2: Frontend Layout & Auth (HTML / Tailwind)
+Medical systems need to be clean, "clinical," and high-density (lots of data in tables).
+
+* **Dashboard Logic:** Create a universal dashboard template where the sidebar links change based on the logged-in role.
+* *Author:* "Submit New Manuscript", "My Submissions".
+* *Editor:* "New Assignments", "In Review", "Final Decisions".
+* **Form Wizard:** Use Tailwind to create a multi-step submission form (Step 1: Title/Abstract -> Step 2: Authors ->
+Step 3: File Upload -> Step 4: Ethical Checkboxes).
+* **Status Badges:** Use Tailwind colors for manuscript states (e.g., `bg-yellow-100` for *Under Review*, `bg-green-100`
+for *Accepted*).
+
+---
+
+### Phase 3: The "State Machine" & File Handling (PHP)
+This is the core functional engine.
+
+* **Secure File Upload:** Use PHP’s `move_uploaded_file()`. Ensure files are renamed to a unique ID (e.g.,
+`MS_10293_V1.pdf`) and stored outside the public web root for security.
+* **Role-Based Access Control (RBAC):** Create a PHP middleware or include file that checks `session['role']` at the top
+of every page. If an Author tries to access `editor_decisions.php`, redirect them.
+* **The Transition Engine:** * When an Editor clicks "Send to Review," the PHP script updates the `manuscript_status` to
+`Under_Review` and inserts a new row into the `Reviews` table to trigger the reviewer's notification.
+* **Automated Emailer:** Use `PHPMailer` to send "Invitation to Review" emails with unique, time-sensitive tokens.
+
+---
+
+### Phase 4: Specialist Features (Medical Content)
+To make this a true "Editorial Manager" clone, you must include these specific fields and functions:
+
+1. **Metadata Extraction:** Use a PHP library (like `Smalot/PdfParser`) to try and pull the Title and Abstract
+automatically from the uploaded PDF to save the author time.
+2. **Double-Blind Toggle:** A setting in the Admin panel that hides author names in the Reviewer’s view of the database.
+3. **Conflict of Interest (COI) Gate:** A PHP check that prevents a reviewer from downloading a paper until they have
+clicked "I confirm no conflict of interest" (stored as a boolean in the `Reviews` table).
+4. **Revision Tracking:** Logic that allows an author to upload a "Response to Reviewers" document only if the status is
+set to `Major Revision` or `Minor Revision`.
+
+---
+
+### Phase 5: Admin & Production Tools
+* **Decision Letter Generator:** A PHP page that pulls the Reviewer comments from MySQL and populates them into a
+`textarea` for the Editor to edit before sending.
+* **Audit Trail:** A table that logs every action: `User X changed status of MS_Y from Submitted to Technical Check at
+[Timestamp]`. This is vital for medical accountability.
+* **Export for Indexing:** A script to generate a basic XML file containing the Title, Authors, and Abstract, which can
+be sent to indexing services (mimicking JATS XML).
+
+---
+
+### Summary Checklist for Development
+
+| Module | Tech | Key Feature |
+| :--- | :--- | :--- |
+| **Auth** | PHP Session | Role-based landing pages (Author vs. Editor). |
+| **Submission** | Tailwind / PHP | Multi-step wizard with file validation. |
+| **Review Engine** | MySQL / PHP | Linking Reviewers to Manuscripts with a due date. |
+| **Security** | PHP / SQL | Prepared statements to prevent SQL injection; PDF sanitization. |
+| **UI** | Tailwind CSS | Responsive tables with "Action" buttons (Approve/Reject). |
+
+**Next Step Recommendation:** Start by building the **MySQL Schema** first. Without a solid data relationship between
+Authors, Manuscripts, and Reviews, the PHP logic will become messy very quickly.
